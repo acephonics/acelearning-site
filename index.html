@@ -198,6 +198,8 @@ footer{background:#13203D;color:#AEB8CC;padding:44px 0;font-size:15px}
 
 
 
+
+
 /* ===== Ace family brand kit (brand/ace-brand.css tokens) ===== */
 .fam{background:#1B2B4E;color:#C9D2E3;font-size:13px;font-weight:700}
 .fam-in{display:flex;align-items:center;gap:22px;height:36px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
@@ -212,6 +214,15 @@ footer{background:#13203D;color:#AEB8CC;padding:44px 0;font-size:15px}
 .fam-logos a:hover{transform:translateY(-2px)}
 .fam-logos a:focus-visible{outline:3px solid #FFC928;outline-offset:3px}
 .fam-logos img{height:34px;width:auto}
+/* one header for all four sites (owner 2026-12-02, HEADER_SPEC): 72px + 1px line, logo 44/36px, Ace Phonics font */
+header .nav{height:72px}
+header .nav-logo img{height:44px}
+header .nav ul{font-family:"Nunito",system-ui,sans-serif;font-size:14px;font-weight:500}
+header .nav ul a{color:#3D4659}
+header .nav ul a:hover{color:#1B2B4E}
+header .nav .btn{font-family:"Nunito",system-ui,sans-serif;font-size:14px;font-weight:600;line-height:20px;height:36px;padding:0 20px;border-width:0;box-shadow:none}
+header .nav .btn:hover{box-shadow:none}
+@media (max-width:760px){header .nav-logo img{height:36px}}
 .eyebrow{color:#9C430A}
 .hero h1 span,.fact b{color:#C4550E}
 @media (max-width:560px){.fam-in{gap:16px;font-size:12px}.fam-in span{display:none}.fam-logos img{height:28px}}
@@ -392,6 +403,8 @@ footer{background:#13203D;color:#AEB8CC;padding:44px 0;font-size:15px}
     <nav aria-label="Our programs"><a href="https://acephonics.com" target="_blank" rel="noopener">Ace Phonics</a><a href="https://aceela.com" target="_blank" rel="noopener">Ace English</a><a href="https://ace-skills.com" target="_blank" rel="noopener">Ace Skills</a></nav>
     <p>© 2026 Ace Learning Publishing. All rights reserved.</p>
     <div class="fam-logos"><a href="https://acephonics.com" aria-label="Ace Phonics"><img src="assets/family_phonics.webp" alt="Ace Phonics" width="600" height="238" loading="lazy"></a><a href="https://aceela.com" aria-label="Ace English"><img src="assets/family_english.webp" alt="Ace English" width="600" height="247" loading="lazy"></a><a href="https://ace-skills.com" aria-label="Ace Skills"><img src="assets/family_skills.webp" alt="Ace Skills" width="600" height="301" loading="lazy"></a><a href="https://acelearning.net" aria-label="Ace Learning"><img src="assets/family_learning.webp" alt="Ace Learning" width="600" height="207" loading="lazy"></a></div>
+    
+    
     
     
   </div>
