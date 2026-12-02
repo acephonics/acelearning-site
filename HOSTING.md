@@ -10,7 +10,7 @@
   - A `@` → 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153
   - CNAME `www` → acephonics.github.io
   - The "Squarespace Domain Connect" and "Email Security" presets were left as they were.
-- **HTTPS:** free certificate from GitHub, renewed automatically.
+- **HTTPS:** on (free GitHub certificate, renewed automatically; Enforce HTTPS is on). If it ever shows "not secure" after a DNS change, remove and re-add the custom domain in Settings → Pages.
 
 ## How to edit
 The website is the folder `D:\Ace English\acelearning\`:
