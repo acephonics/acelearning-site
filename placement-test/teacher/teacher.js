@@ -23,17 +23,17 @@
   const day = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
   function login(msg) {
-    app.innerHTML = `<div class="card narrow"><h1>Teacher page</h1><form id="f"><label class="f" for="c">Teacher code</label><input id="c" type="password" autocomplete="current-password" required><p class="err" role="alert">${esc(msg)}</p><div class="row"><button class="btn">Open</button></div></form></div>`;
+    app.innerHTML = `<div class="card narrow"><h1>Teacher page</h1><form id="f"><label class="f" for="c">Teacher PIN</label><input id="c" type="password" autocomplete="current-password" required><p class="err" role="alert">${esc(msg)}</p><div class="row"><button class="btn">Open</button></div></form></div>`;
     $('#f').onsubmit = (e) => { e.preventDefault(); code = $('#c').value.trim(); guard(async () => { await groups(); sessionStorage.setItem('ace-teacher', code); })(); };
   }
   async function groups() {
     const { groups: gs } = await api('GET', 'groups');
     const row = (g) => `<tr><td><b>${esc(g.name)}</b></td><td class="pinbig">${g.pin}</td><td>${g.students} of ${g.max}</td><td>${g.open ? `Open until ${day(g.expires)}` : 'Closed'}</td><td><button class="btn sm" data-r="${g.pin}">Results</button> <button class="btn line sm" data-t="${g.pin}" data-on="${g.open ? 0 : 1}">${g.open ? 'Close' : 'Open'}</button></td></tr>`;
     app.innerHTML = `<h1>Groups and PINs</h1><p class="err" role="alert" id="e"></p>
-      <section class="card"><h2>New group</h2><form id="f" class="form" style="margin-top:14px"><label>Group name<input type="text" id="n" maxlength="80" required placeholder="Italian group, July 2027"></label><label>Maximum students<input type="number" id="m" min="1" max="500" value="45"></label><label>PIN works for (days)<input type="number" id="d" min="1" max="365" value="30"></label><button class="btn">Create PIN</button></form></section>
+      <section class="card"><h2>New group</h2><form id="f" class="form" style="margin-top:14px"><label>Group name<input type="text" id="n" maxlength="80" required placeholder="Italian group, July 2027"></label><label>PIN (4 to 6 numbers)<input type="text" id="p" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" title="4 to 6 numbers" placeholder="Automatic"></label><label>Maximum students<input type="number" id="m" min="1" max="500" value="45"></label><label>PIN works for (days)<input type="number" id="d" min="1" max="365" value="30"></label><button class="btn">Create PIN</button></form></section>
       <section class="card"><h2>Your groups</h2>${gs.length ? `<div class="scroll"><table><thead><tr><th>Group</th><th>PIN</th><th>Students</th><th>Status</th><th></th></tr></thead><tbody>${gs.map(row).join('')}</tbody></table></div>` : '<p class="muted" style="margin-top:12px">No groups yet. Create a PIN above, then give it to the students.</p>'}
       <p class="small muted" style="margin-top:16px">Students take the test at <b>${esc(location.host)}/placement-test/</b></p></section>`;
-    $('#f').onsubmit = (e) => { e.preventDefault(); guard(async () => { await api('POST', 'groups', { name: $('#n').value, max: $('#m').value, days: $('#d').value }); await groups(); })(); };
+    $('#f').onsubmit = (e) => { e.preventDefault(); guard(async () => { await api('POST', 'groups', { name: $('#n').value, pin: $('#p').value, max: $('#m').value, days: $('#d').value }); await groups(); })(); };
     app.querySelectorAll('[data-r]').forEach((b) => { b.onclick = guard(() => results(b.dataset.r)); });
     app.querySelectorAll('[data-t]').forEach((b) => { b.onclick = guard(async () => { await api('POST', 'group', { pin: b.dataset.t, active: b.dataset.on === '1' }); await groups(); }); });
   }
