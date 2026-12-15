@@ -52,9 +52,9 @@
   }
 
   const ABOUT = {
-    language: ['Choose the best word or words for each sentence. The questions start easy and get harder.', 'It is normal if you can\'t answer everything. If you have no idea, choose "I don\'t know".'],
-    reading: ['Read three texts and answer five questions about each one.', 'You can look back at the texts as often as you like.'],
-    listening: ['Listen to three recordings and answer five questions about each one. You can play each recording twice.', 'Use headphones if you have them, and read the questions before you press Play.'],
+    language: ['Choose the best word or words for each sentence. The questions change to match your level.', 'Work quickly. If you have no idea, choose "I don\'t know".'],
+    reading: ['Read two texts and answer five questions about each one.', 'You can look back at the texts as often as you like.'],
+    listening: ['Listen to two recordings and answer five questions about each one. You can play each recording twice if you have time.', 'Use headphones if you have them, and read the questions before you press Play.'],
     writing: ['Write in your own words. Don\'t use a translator, a dictionary or AI. We need to see your real level to choose the right class.', 'Your work is saved while you write.'],
   };
   function show(s) {
@@ -69,14 +69,14 @@
       where.innerHTML = `${esc(s.name)}<small>Section ${n + 1} of ${s.sections.length}</small>`;
       const tips = `<ul class="tips">${ABOUT[s.section].map((x) => `<li>${x}</li>`).join('')}<li>You have up to ${sec.minutes} minutes.</li></ul>`;
       app.innerHTML = `<div class="card">${n === 0
-        ? `<h1>Hello, ${esc(s.name)}!</h1><p style="margin-top:14px">The test has four sections and takes about 75 minutes. You can rest between sections.</p><ol class="plan">${s.sections.map((x) => `<li><b>${x.title}</b> <span class="muted">(up to ${x.minutes} minutes)</span></li>`).join('')}</ol><h2 style="margin-top:28px">Section 1: ${sec.title}</h2>`
+        ? `<h1>Hello, ${esc(s.name)}!</h1><p style="margin-top:14px">The test has four sections and takes about 30 minutes. You can rest between sections.</p><ol class="plan">${s.sections.map((x) => `<li><b>${x.title}</b> <span class="muted">(up to ${x.minutes} minutes)</span></li>`).join('')}</ol><h2 style="margin-top:28px">Section 1: ${sec.title}</h2>`
         : `<h1>Section ${n + 1}: ${sec.title}</h1><p style="margin-top:14px">Take a short break if you need one. The clock starts when you press the button.</p>`}${tips}
         <p class="err" role="alert" id="e"></p><div class="row"><button class="btn" id="go">Start section ${n + 1}</button></div></div>`;
       $('#go').onclick = () => run(async () => show(await api('POST', 'begin', { section: s.section })));
       top(); return;
     }
     end = Date.now() + s.remaining;
-    where.innerHTML = `<span class="time" id="t"></span><small>${sec.title}${s.part ? `, part ${s.part}` : ''}</small>`;
+    where.innerHTML = `<span class="time" id="t"></span><small>${sec.title}${s.part ? `, part ${s.part} of ${s.parts}` : ''}</small>`;
     if (s.tasks) writing(s); else questions(s, sec);
     clock(); tick = setInterval(clock, 500); top();
   }
@@ -89,7 +89,7 @@
   const foot = (label) => `<div id="warn" class="warn" role="alert" hidden></div><p class="err" role="alert" id="e"></p><div class="row"><button class="btn" id="next">${label}</button></div><p class="save" id="save" aria-live="polite"></p>`;
 
   function questions(s, sec) {
-    let n = s.part ? (s.part - 1) * 10 : 0;
+    let n = s.first || 0;
     const option = (id, k, text, cls = '') => `<label class="o ${cls}"><input type="radio" name="${id}" value="${k}" ${ans[id] === k ? 'checked' : ''}><span>${text}</span></label>`;
     const question = (i) => {
       n++;
@@ -115,7 +115,7 @@
     count();
     next(() => {
       const t = s.tasks.find((x) => words(ans[x.id] || '') < x.min);
-      return { text: t ? `${t.title.split(':')[0]} has fewer than ${t.min} words.` : 'You can\'t change your answers after you finish.', el: t && $('#' + t.id), final: true };
+      return { text: t ? `You have written fewer than ${t.min} words.` : 'You can\'t change your answers after you finish.', el: t && $('#' + t.id), final: true };
     });
   }
   function next(check) {
