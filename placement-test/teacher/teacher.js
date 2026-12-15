@@ -9,7 +9,7 @@
   };
   async function api(method, path, body) {
     let r;
-    try { r = await fetch(window.PT_API + '/api/teacher/' + path, { method, headers: { 'X-Teacher-Code': code, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body && JSON.stringify(body) }); } catch { throw new Error('We can\'t reach the test server. Check your internet connection.'); }
+    try { r = await window.ptFetch('/api/teacher/' + path, { method, headers: { 'X-Teacher-Code': code, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body && JSON.stringify(body) }, path === 'groups' && method === 'POST' ? 1 : 5); } catch { throw new Error('We can\'t reach the test server. Check your internet connection.'); }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(j.error || 'Something went wrong.'), { status: r.status });
     return j;

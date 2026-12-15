@@ -5,12 +5,14 @@
   let token = null;
   try { token = localStorage.getItem(KEY); } catch { /* private browsing */ }
   const setToken = (t) => { token = t; try { if (t) localStorage.setItem(KEY, t); else localStorage.removeItem(KEY); } catch { /* private browsing */ } };
+  // made once for each visit, so a repeated start request is recognised as the same student
+  const visit = [...crypto.getRandomValues(new Uint8Array(24))].map((x) => x.toString(16).padStart(2, '0')).join('');
   let st = null, ans = {}, plays = {}, away = 0, end = 0, tick = 0, saveT = 0, dirty = false, busy = false, sound = null, urls = [];
 
   async function api(method, path, body) {
     let r;
     try {
-      r = await fetch(window.PT_API + '/api/' + path, { method, headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body && JSON.stringify(body) });
+      r = await window.ptFetch('/api/' + path, { method, headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body && JSON.stringify(body) });
     } catch { throw Object.assign(new Error('We can\'t reach the test. Check your internet connection and try again.'), { offline: true }); }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(j.error || 'Something went wrong. Please try again.'), { status: r.status });
@@ -25,7 +27,7 @@
       <p class="err" role="alert" id="e">${msg ? esc(msg) : ''}</p><div class="row"><button class="btn">Continue</button></div></form></div>`;
     $('#f').onsubmit = (ev) => {
       ev.preventDefault(); const pin = $('#pin').value.trim();
-      run(async () => { const r = await api('POST', 'start', { pin }); if (r.needName) nameScreen(pin, r.group); else { setToken(r.token); show(r.state); } });
+      run(async () => { const r = await api('POST', 'start', { pin, visit }); if (r.needName) nameScreen(pin, r.group); else { setToken(r.token); show(r.state); } });
     };
     $('#pin').focus();
   }
@@ -35,7 +37,7 @@
       <label class="f" for="b">Last name</label><input id="b" type="text" maxlength="40" autocomplete="family-name" required>
       <p class="small muted" style="margin-top:16px">We save your name, your answers and your results. Your teachers at Ace Learning use them only to choose your class and prepare your lessons.</p>
       <p class="err" role="alert" id="e"></p><div class="row"><button class="btn">Continue</button></div></form></div>`;
-    $('#f').onsubmit = (ev) => { ev.preventDefault(); run(async () => { const r = await api('POST', 'start', { pin, first: $('#a').value, last: $('#b').value }); setToken(r.token); show(r.state); }); };
+    $('#f').onsubmit = (ev) => { ev.preventDefault(); run(async () => { const r = await api('POST', 'start', { pin, visit, first: $('#a').value, last: $('#b').value }); setToken(r.token); show(r.state); }); };
     $('#a').focus();
   }
   async function run(fn) {
@@ -161,9 +163,9 @@
       b.disabled = true; txt.textContent = 'Loading';
       try {
         if (!url) {
-          const r = await fetch(`${window.PT_API}/api/audio/${g.id}`, { headers: { Authorization: 'Bearer ' + token } });
+          const r = await window.ptFetch(`/api/audio/${g.id}`, { headers: { Authorization: 'Bearer ' + token } });
           if (!r.ok) throw new Error('audio');
-          url = URL.createObjectURL(await r.blob()); urls.push(url);
+          url = URL.createObjectURL(r.blob); urls.push(url);
         }
         const a = new Audio(url); sound = a;
         a.ontimeupdate = () => { if (a.duration) bar.value = a.currentTime / a.duration; };
