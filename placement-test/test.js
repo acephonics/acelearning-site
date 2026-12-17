@@ -35,7 +35,7 @@
     app.innerHTML = `<div class="card narrow"><h1>Your name</h1><p style="margin-top:12px">Group: <b>${esc(group)}</b></p>
       <form id="f"><label class="f" for="a">First name</label><input id="a" type="text" maxlength="40" autocomplete="given-name" required>
       <label class="f" for="b">Last name</label><input id="b" type="text" maxlength="40" autocomplete="family-name" required>
-      <p class="small muted" style="margin-top:16px">We save your name, your answers and your results. Your teachers at Ace Learning use them only to choose your class and prepare your lessons.</p>
+      <p class="small muted" style="margin-top:16px">We save your name, your answers and your results. Your teachers at Ace Learning use them only to find your level and prepare your lessons.</p>
       <p class="err" role="alert" id="e"></p><div class="row"><button class="btn">Continue</button></div></form></div>`;
     $('#f').onsubmit = (ev) => { ev.preventDefault(); run(async () => { const r = await api('POST', 'start', { pin, visit, first: $('#a').value, last: $('#b').value }); setToken(r.token); show(r.state); }); };
     $('#a').focus();
@@ -57,13 +57,13 @@
     language: ['Choose the best word or words for each sentence. The questions change to match your level.', 'Work quickly. If you have no idea, choose "I don\'t know".'],
     reading: ['Read two texts and answer five questions about each one.', 'You can look back at the texts as often as you like.'],
     listening: ['Listen to two recordings and answer five questions about each one. You can play each recording twice if you have time.', 'Use headphones if you have them, and read the questions before you press Play.'],
-    writing: ['Write in your own words. Don\'t use a translator, a dictionary or AI. We need to see your real level to choose the right class.', 'Your work is saved while you write.'],
+    writing: ['Write in your own words. Don\'t use a translator, a dictionary or AI. We need to see your real level to prepare the right lessons.', 'Your work is saved while you write.'],
   };
   function show(s) {
     stop(); st = s; ans = { ...(s.answers || {}) }; plays = {};
     if (s.stage === 'finished') {
       where.textContent = 'English placement test';
-      app.innerHTML = `<div class="card narrow"><h1>Well done, ${esc(s.name)}!</h1><p style="margin-top:14px">You have finished the test, and your answers are saved. Your teacher will talk to you about your level and your class.</p><p>You can close this page now.</p></div>`;
+      app.innerHTML = `<div class="card narrow"><h1>Well done, ${esc(s.name)}!</h1><p style="margin-top:14px">You have finished the test, and your answers are saved. Your teacher will talk to you about your level and your lessons.</p><p>You can close this page now.</p></div>`;
       setToken(null); top(); return;
     }
     const n = s.sections.findIndex((x) => x.key === s.section), sec = s.sections[n];
